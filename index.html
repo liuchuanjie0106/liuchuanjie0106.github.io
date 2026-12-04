@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>菌群花园 · 肠道微生态自评</title>
+<meta name="description" content="16 道生活方式问题，4 个维度，生成你的肠道菌群生态画像。原创自评工具，不构成医学诊断。">
+<style>
+:root{
+  --paper:#FAF7F1;
+  --paper-2:#F4EFE4;
+  --card:#FFFFFF;
+  --ink:#1E2A25;
+  --ink-2:#41524B;
+  --muted:#7B8A82;
+  --line:#E7E0D3;
+  --green:#2F5D50;
+  --green-deep:#23463D;
+  --green-2:#4C8574;
+  --moss:#8FAE5D;
+  --clay:#D9785F;
+  --sand:#EFE6D4;
+  --radius:22px;
+  --shadow:0 18px 50px -28px rgba(31,60,50,.45);
+  --shadow-sm:0 6px 20px -12px rgba(31,60,50,.4);
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(47,93,80,.07) 1px,transparent 1px);
+  background-size:24px 24px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 45%,transparent 85%);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 45%,transparent 85%);
+}
+body::after{
+  content:"";position:fixed;z-index:0;pointer-events:none;
+  width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(143,174,93,.22),rgba(143,174,93,0) 70%);
+}
+.page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 28px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:.005em;margin:0}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:#DCE8C8;color:var(--green-deep)}
+
+/* ---------- topbar ---------- */
+.topbar{padding:22px 0 8px}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand-mark{width:40px;height:40px;flex:0 0 auto}
+.brand-name{font-family:var(--serif);font-size:19px;letter-spacing:.06em;line-height:1.2}
+.brand-sub{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.top-note{font-size:12.5px;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.top-note .pill{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.6)}
+
+/* ---------- shared bits ---------- */
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.16em;color:var(--green-2);text-transform:uppercase}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 4px rgba(217,120,95,.14)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 26px;border-radius:999px;font-size:15px;font-weight:500;
+  transition:transform .22s ease,box-shadow .22s ease,background .22s ease,color .22s ease,border-color .22s;
+  white-space:nowrap;letter-spacing:.02em;
+}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 14px 26px -16px rgba(47,93,80,.9)}
+.btn.primary:hover{background:var(--green-deep);transform:translateY(-2px);box-shadow:0 20px 32px -18px rgba(47,93,80,.95)}
+.btn.primary:active{transform:translateY(0)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink-2);background:rgba(255,255,255,.7)}
+.btn.ghost:hover{border-color:var(--green-2);color:var(--green);background:#fff;transform:translateY(-1px)}
+.btn:disabled{opacity:.36;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn .arrow{transition:transform .22s ease}
+.btn:hover .arrow{transform:translateX(4px)}
+.linkline{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(47,93,80,.28);padding-bottom:1px;font-size:14.5px}
+.linkline:hover{border-color:var(--green)}
+
+.view{display:none;animation:viewIn .5s cubic-bezier(.2,.7,.3,1) both}
+.view.is-active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- home ---------- */
+.hero{padding:34px 0 20px}
+.hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+.hero-copy h1{font-size:clamp(32px,4.1vw,46px);line-height:1.3;margin:18px 0 0}
+.hero-copy h1 em{font-style:normal;position:relative;white-space:nowrap;color:var(--green)}
+.hero-copy h1 em::after{
+  content:"";position:absolute;left:-2px;right:-2px;bottom:4px;height:11px;
+  background:rgba(143,174,93,.32);border-radius:3px;z-index:-1;
+}
+.hero-copy .lead{margin-top:20px;color:var(--ink-2);font-size:16.5px;max-width:33em}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hero-meta span{
+  font-size:12.5px;color:var(--ink-2);padding:6px 13px;border-radius:999px;
+  background:rgba(255,255,255,.72);border:1px solid var(--line);
+}
+.hero-actions{display:flex;align-items:center;gap:20px;margin-top:30px;flex-wrap:wrap}
+.hero-art-wrap{position:relative}
+.hero-art{width:100%;height:auto;display:block;filter:drop-shadow(0 26px 44px rgba(47,93,80,.14))}
+.float-note{
+  position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:10px 15px;box-shadow:var(--shadow-sm);font-size:12px;color:var(--ink-2);line-height:1.5;
+}
+.float-note b{display:block;font-family:var(--serif);font-size:15px;color:var(--green);letter-spacing:.04em}
+.float-note.one{left:-8px;top:20%;animation:floaty 7s ease-in-out infinite}
+.float-note.two{right:-6px;bottom:16%;animation:floaty 8.5s ease-in-out infinite .6s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0 0}
+.info-card{
+  background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:18px;
+  padding:24px 22px;backdrop-filter:blur(6px);
+}
+.info-card .num{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--clay)}
+.info-card h3{font-size:17px;margin:10px 0 8px}
+.info-card p{font-size:13.8px;color:var(--muted);line-height:1.75}
+.home-foot{
+  margin:34px 0 0;padding:20px 0 8px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);letter-spacing:.03em;
+}
+.home-foot .sep{opacity:.5}
+
+/* ---------- quiz ---------- */
+.quiz-shell{max-width:760px;margin:0 auto;padding:14px 0 60px}
+.quiz-top{margin-bottom:22px}
+.quiz-meta{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.quiz-meta #qDim{color:var(--green-2);font-weight:500}
+.dot-sep{width:3px;height:3px;border-radius:50%;background:var(--line)}
+.progress{height:6px;border-radius:99px;background:#EDE7DA;overflow:hidden;margin:12px 0 14px}
+.progress-fill{
+  height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#8FAE5D,#4C8574 55%,#2F5D50);
+  transition:width .45s cubic-bezier(.2,.7,.3,1);
+}
+.qdots{display:flex;gap:6px;flex-wrap:wrap}
+.qdot{
+  width:26px;height:26px;border-radius:9px;font-size:11px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--muted);
+  transition:all .2s ease;
+}
+.qdot:hover{border-color:var(--green-2);color:var(--green);transform:translateY(-1px)}
+.qdot.done{background:#E7EEDA;border-color:#CBDCB2;color:#4A6B3D}
+.qdot.current{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 6px 14px -8px rgba(47,93,80,.9)}
+
+.q-card{
+  background:var(--card);border:1px solid var(--line);border-radius:26px;
+  padding:34px 36px 26px;box-shadow:var(--shadow);animation:cardIn .42s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.q-head{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}
+.q-index{font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--clay);border-bottom:1px solid rgba(217,120,95,.35);padding-bottom:2px}
+.q-hint{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+.q-text{font-size:clamp(20px,2.6vw,25px);line-height:1.55;margin:6px 0 24px;letter-spacing:.01em}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+  padding:15px 18px;border-radius:15px;border:1px solid var(--line);background:#FDFCF9;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease;
+  color:var(--ink-2);font-size:15.5px;line-height:1.5;
+}
+.option:hover{border-color:#BFD3A6;background:#F8FAF1;transform:translateX(2px)}
+.option .opt-mark{
+  flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:#F1EDE2;color:#96A096;font-size:12.5px;font-family:var(--serif);
+  transition:all .18s ease;
+}
+.option .opt-label{flex:1}
+.option.is-selected{border-color:var(--green);background:#EFF4E6;box-shadow:inset 0 0 0 1px rgba(47,93,80,.18);color:var(--ink)}
+.option.is-selected .opt-mark{background:var(--green);color:#fff}
+.option.is-selected .opt-mark::after{content:"";position:absolute}
+.option:focus-visible,.btn:focus-visible,.qdot:focus-visible{outline:2px solid var(--green-2);outline-offset:3px}
+.options.shake{animation:shake .38s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.q-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:26px;padding-top:20px;border-top:1px dashed var(--line)}
+.q-nav-actions{display:flex;align-items:center;gap:10px}
+.q-answered{font-size:12px;color:var(--muted);letter-spacing:.05em;white-space:nowrap}
+.q-nav .btn{padding:12px 22px;font-size:14.5px}
+.quiz-tip{margin:18px 0 0;text-align:center;font-size:11.5px;color:#9AA69E;letter-spacing:.04em}
+.quiz-tip b{font-weight:500;color:#7B8A82}
+
+/* ---------- modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(30,42,37,.4);backdrop-filter:blur(3px);animation:fadeIn .2s ease;
+}
+.modal-backdrop[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:22px;padding:30px 30px 24px;max-width:400px;width:100%;
+  box-shadow:0 40px 80px -30px rgba(20,40,32,.5);animation:cardIn .28s ease both;
+}
+.modal h3{font-size:21px;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--muted);line-height:1.7}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.modal-actions .btn{padding:11px 20px;font-size:14px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:80;
+  background:var(--green-deep);color:#fff;border-radius:999px;padding:11px 22px;
+  font-size:13.5px;letter-spacing:.02em;box-shadow:0 18px 36px -18px rgba(20,40,32,.8);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- result ---------- */
+.result-wrap{max-width:880px;margin:0 auto;padding:10px 0 70px}
+.result-hero{
+  border-radius:28px;padding:36px 38px;border:1px solid #DCE6CE;
+  background:linear-gradient(135deg,#F5F9EC 0%,#EDF3E0 45%,#F7F2E7 100%);
+  display:grid;grid-template-columns:200px 1fr;gap:34px;align-items:center;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.result-hero::after{
+  content:"";position:absolute;right:-70px;top:-80px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(143,174,93,.28),rgba(143,174,93,0) 70%);
+}
+.ring-wrap{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center;z-index:1}
+.hero-deco{position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:210px;height:auto;opacity:.9;pointer-events:none;z-index:0}
+.score-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.score-ring .ring-bg{fill:none;stroke:rgba(47,93,80,.12);stroke-width:12}
+.score-ring .ring-fg{
+  fill:none;stroke:var(--green);stroke-width:12;stroke-linecap:round;
+  transition:stroke-dashoffset 1.15s cubic-bezier(.25,.8,.3,1);
+}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-center strong{font-family:var(--serif);font-size:52px;line-height:1;color:var(--green-deep);letter-spacing:-.02em}
+.score-center span{font-size:11.5px;letter-spacing:.2em;color:var(--muted);margin-top:8px}
+.type-badge{
+  display:inline-block;font-size:11.5px;letter-spacing:.18em;color:var(--clay);
+  border:1px solid rgba(217,120,95,.35);border-radius:999px;padding:5px 13px;background:rgba(255,255,255,.6);
+}
+.rh-right{position:relative;z-index:1}
+.result-hero h2{font-size:clamp(30px,4vw,42px);margin:14px 0 6px;line-height:1.25;color:var(--green-deep)}
+.type-tagline{font-size:15px;color:var(--ink-2);letter-spacing:.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{
+  font-size:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.8);
+  border:1px solid rgba(47,93,80,.16);color:var(--ink-2);
+}
+.chip b{font-weight:500;color:var(--green)}
+
+.rcard{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:30px 32px;margin-top:20px;box-shadow:0 10px 30px -26px rgba(31,60,50,.6);
+}
+.rcard h3{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.rcard h3 .k{font-family:var(--serif);font-size:11.5px;letter-spacing:.18em;color:var(--clay);border:1px solid rgba(217,120,95,.3);border-radius:6px;padding:2px 7px}
+.rcard p{font-size:14.8px;color:var(--ink-2);line-height:1.85}
+.rcard p + p{margin-top:12px}
+.rcard p b{color:var(--green-deep);font-weight:600}
+.note-line{font-size:12.8px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+
+.profile-grid{display:grid;grid-template-columns:360px 1fr;gap:30px;align-items:center}
+.radar-box{width:100%;max-width:380px;margin:0 auto}
+.radar-svg{width:100%;height:auto;display:block}
+.dim-row{display:grid;grid-template-columns:92px 1fr 46px;gap:14px;align-items:center;padding:11px 0}
+.dim-row + .dim-row{border-top:1px dashed #F0EBE0}
+.dim-name{font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.dim-name i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.dim-bar{height:7px;border-radius:99px;background:#F1ECE1;overflow:hidden}
+.dim-bar span{display:block;height:100%;width:0;border-radius:99px;transition:width .9s cubic-bezier(.25,.8,.3,1)}
+.dim-val{font-family:var(--serif);font-size:14px;color:var(--ink-2);text-align:right}
+.dim-notes{margin-top:8px}
+.dim-notes div{font-size:13px;color:var(--muted);line-height:1.8;padding-left:15px;position:relative;margin-top:6px}
+.dim-notes div::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:var(--moss);opacity:.7}
+
+.advice-block + .advice-block{margin-top:24px;padding-top:22px;border-top:1px dashed var(--line)}
+.advice-head{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:16.5px;color:var(--green-deep);margin-bottom:12px}
+.advice-head .tag{font-family:var(--sans);font-size:11px;letter-spacing:.1em;padding:3px 9px;border-radius:6px;background:#EFF4E6;color:#4C6B3F}
+.advice-head .tag.keep{background:#F7EFE4;color:#9A6E45}
+.advice-list{list-style:none;padding:0;margin:0}
+.advice-list li{position:relative;padding-left:26px;font-size:14.5px;color:var(--ink-2);line-height:1.8;margin-bottom:10px}
+.advice-list li:last-child{margin-bottom:0}
+.advice-list li::before{
+  content:"→";position:absolute;left:2px;top:0;color:var(--moss);font-size:13px;font-weight:600;
+}
+
+.task-list{display:flex;flex-direction:column;gap:10px}
+.task{
+  display:flex;align-items:flex-start;gap:13px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:13px;background:#FDFCF8;cursor:pointer;transition:all .18s ease;font-size:14.5px;color:var(--ink-2);
+}
+.task:hover{border-color:#CADCB4;background:#FAFCF4}
+.task input{position:absolute;opacity:0;width:0;height:0}
+.task .box{
+  flex:0 0 auto;width:21px;height:21px;border-radius:7px;border:1.5px solid #C9D2C5;background:#fff;
+  margin-top:2px;position:relative;transition:all .18s ease;
+}
+.task .box::after{
+  content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;
+  border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg) scale(0);transition:transform .18s ease;
+}
+.task input:checked + .box{background:var(--green);border-color:var(--green)}
+.task input:checked + .box::after{transform:rotate(42deg) scale(1)}
+.task input:checked ~ span.tx{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(123,138,130,.5)}
+.task input:focus-visible + .box{outline:2px solid var(--green-2);outline-offset:3px}
+
+.timeline{list-style:none;margin:0;padding:0 0 0 6px}
+.timeline li{position:relative;padding:0 0 20px 26px;border-left:1px solid #E4DECD}
+.timeline li:last-child{padding-bottom:0;border-left-color:transparent}
+.timeline li::before{
+  content:"";position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--moss);
+}
+.timeline b{display:block;font-family:var(--serif);font-size:15px;color:var(--green-deep);margin-bottom:2px;letter-spacing:.02em}
+.timeline span{font-size:14px;color:var(--ink-2);line-height:1.75}
+
+.warn-box{background:#FBF3ED;border:1px solid #EEDCCB;border-radius:16px;padding:20px 22px;margin-top:18px}
+.warn-box h4{font-family:var(--serif);font-size:15px;color:#96593F;margin-bottom:8px}
+.warn-box ul{margin:0;padding-left:18px;font-size:13.5px;color:#7E5B47;line-height:1.85}
+.disclaimer{font-size:12px;color:var(--muted);line-height:1.9;margin-top:18px}
+.result-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;justify-content:center}
+.result-actions .btn{padding:13px 24px;font-size:14.5px}
+
+.site-foot{margin-top:auto;padding:26px 0 34px;font-size:11.5px;color:#9AA69E;letter-spacing:.03em;text-align:center}
+.site-foot .wrap{border-top:1px solid var(--line);padding-top:18px}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:8px}
+  .hero-art-wrap{order:-1;max-width:440px;margin:0 auto}
+  .float-note{display:none}
+  .profile-grid{grid-template-columns:1fr;gap:18px}
+  .info-grid{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .wrap{padding:0 18px}
+  .topbar{padding:16px 0 4px}
+  .top-note{display:none}
+  .hero{padding:20px 0 8px}
+  .hero-art-wrap{max-width:300px;margin:0 auto 2px}
+  .hero-copy h1{margin-top:14px}
+  .hero-copy .lead{font-size:15.5px}
+  .hero-actions{margin-top:24px;gap:14px}
+  .hero-actions .btn.primary{width:100%}
+  .hero-actions .linkline{margin:0 auto}
+  .quiz-shell{padding:6px 0 40px}
+  .q-card{padding:24px 20px 20px;border-radius:20px}
+  .q-text{font-size:19.5px;margin:4px 0 20px}
+  .option{padding:13px 14px;font-size:14.8px;gap:12px}
+  .option .opt-mark{width:26px;height:26px;border-radius:8px}
+  .q-nav{flex-direction:column;align-items:stretch;gap:12px}
+  .q-nav-actions{order:1;gap:10px}
+  .q-nav-actions .btn{flex:1;padding:13px 10px}
+  .q-nav-actions .btn.ghost{flex:0 0 36%}
+  .q-answered{order:0;text-align:center}
+  .qdots{gap:2px}
+  .qdot{width:19px;height:19px;border-radius:6px;font-size:10px}
+  .result-hero{grid-template-columns:1fr;padding:28px 22px;gap:14px;text-align:center}
+  .hero-deco{display:none}
+  .result-hero .chips{justify-content:center}
+  .ring-wrap{width:168px;height:168px;margin:0 auto}
+  .score-center strong{font-size:44px}
+  .rcard{padding:24px 20px;border-radius:18px}
+  .rcard h3{font-size:17.5px}
+  .dim-row{grid-template-columns:96px 1fr 36px;gap:10px}
+  .dim-name{font-size:12.5px;white-space:nowrap;gap:7px}
+  .result-actions{flex-direction:column}
+  .result-actions .btn{width:100%}
+  .modal{padding:26px 22px 20px}
+  .modal-actions{flex-direction:column-reverse}
+  .modal-actions .btn{width:100%}
+}
+@media (max-width:380px){
+  .qdot{width:15px;height:15px;border-radius:5px;font-size:9px}
+  .qdots{gap:2px}
+  .chip{font-size:11.5px;padding:4px 10px}
+  .score-center strong{font-size:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#" id="brandHome" aria-label="回到首页">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#EFF4E4"/>
+          <circle cx="24" cy="24" r="18" fill="none" stroke="#8FAE5D" stroke-width="1.4" opacity=".7"/>
+          <ellipse cx="18" cy="20" rx="5.4" ry="3.4" fill="#2F5D50" transform="rotate(-28 18 20)"/>
+          <ellipse cx="30" cy="27" rx="4.6" ry="2.9" fill="#D9785F" transform="rotate(22 30 27)"/>
+          <circle cx="27" cy="16" r="2.4" fill="#8FAE5D"/>
+          <circle cx="17" cy="30" r="1.9" fill="#4C8574"/>
+        </svg>
+        <span>
+          <span class="brand-name">菌群花园</span>
+          <span class="brand-sub">Gut Flora Check</span>
+        </span>
+      </a>
+      <div class="top-note">
+        <span class="pill">16 题 · 约 4 分钟</span>
+        <span>无需登录 · 数据不出浏览器</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="flex:1;width:100%">
+    <!-- ================= HOME ================= -->
+    <section class="view is-active" id="view-home">
+      <div class="hero">
+        <div class="wrap" style="padding:0">
+          <div class="hero-copy">
+            <span class="eyebrow">肠道微生态 · 生活方式自评</span>
+            <h1>你的肠道，<br>是一片什么样的<em>森林</em>？</h1>
+            <p class="lead">16 个关于吃、睡、排便与压力的问题，落在 4 个维度上。它不查基因、不卖补剂，只是把你已有的习惯，翻译成一张看得懂的菌群生态地图。</p>
+            <div class="hero-meta">
+              <span>4 个维度</span>
+              <span>即时生成结果</span>
+              <span>可返回修改</span>
+              <span>不收集个人信息</span>
+            </div>
+            <div class="hero-actions">
+              <button class="btn primary" id="startBtn">开始测试 <span class="arrow">→</span></button>
+              <a class="linkline" href="#howScore" id="howLink">先看评分规则</a>
+            </div>
+          </div>
+          <div class="hero-art-wrap">
+            <svg class="hero-art" viewBox="0 0 540 480" aria-hidden="true">
+              <defs>
+                <linearGradient id="blobG" x1=".1" y1="0" x2=".9" y2="1">
+                  <stop offset="0" stop-color="#F0F6E3"/><stop offset=".55" stop-color="#DDEBCB"/><stop offset="1" stop-color="#C6DCB1"/>
+                </linearGradient>
+                <linearGradient id="clayG" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#F1D3C3"/><stop offset="1" stop-color="#DB9F87"/>
+                </linearGradient>
+                <linearGradient id="tealG" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#74A695"/><stop offset="1" stop-color="#3C6E62"/>
+                </linearGradient>
+                <radialGradient id="halo" cx=".5" cy=".45" r=".55">
+                  <stop offset="0" stop-color="#FBFDF4"/><stop offset="1" stop-color="#EDF4DF"/>
+                </radialGradient>
+                <linearGradient id="dishG" x1=".15" y1="0" x2=".85" y2="1">
+                  <stop offset="0" stop-color="#F7FAEC"/><stop offset=".6" stop-color="#EFF6E3"/><stop offset="1" stop-color="#E3EED3"/>
+                </linearGradient>
+              </defs>
+
+              <circle cx="272" cy="240" r="206" fill="url(#halo)"/>
+              <circle cx="272" cy="240" r="206" fill="none" stroke="#C9DBB4" stroke-width="1.2" stroke-dasharray="2 7" opacity=".85"/>
+
+              <circle cx="272" cy="240" r="192" fill="url(#dishG)" stroke="#D7E6C1" stroke-width="1.6"/>
+              <circle cx="272" cy="240" r="176" fill="none" stroke="#C4D8AB" stroke-width="1" stroke-dasharray="1 8" opacity=".9"/>
+
+              <circle cx="214" cy="186" r="54" fill="#E7F0D2" opacity=".55"/>
+              <circle cx="342" cy="212" r="42" fill="#F6E3D7" opacity=".55"/>
+              <circle cx="268" cy="320" r="48" fill="#E1EEDA" opacity=".5"/>
+
+              <g>
+                <circle cx="198" cy="174" r="14" fill="#93B25F"/>
+                <circle cx="216" cy="192" r="7.5" fill="#6E9150"/>
+                <circle cx="204" cy="201" r="4.6" fill="#B7CF95"/>
+                <circle cx="225" cy="170" r="4" fill="#9CBE6E"/>
+                <circle cx="188" cy="193" r="3.2" fill="#A9C47E"/>
+              </g>
+              <g>
+                <circle cx="334" cy="202" r="11.5" fill="url(#clayG)"/>
+                <circle cx="351" cy="218" r="6" fill="#E39B82"/>
+                <circle cx="345" cy="190" r="4" fill="#CE6F55"/>
+                <circle cx="356" cy="203" r="2.8" fill="#EFC3B1"/>
+              </g>
+              <g>
+                <circle cx="256" cy="312" r="10.5" fill="#2F5D50"/>
+                <circle cx="275" cy="327" r="6.2" fill="#4C8574"/>
+                <circle cx="286" cy="309" r="4.2" fill="#7FA650"/>
+                <circle cx="248" cy="331" r="3.4" fill="#8FAE5D"/>
+              </g>
+              <g>
+                <circle cx="170" cy="282" r="8" fill="#4C8574"/>
+                <circle cx="184" cy="293" r="4.2" fill="#8FAE5D"/>
+                <circle cx="160" cy="296" r="3" fill="#A9C47E"/>
+              </g>
+              <g>
+                <circle cx="302" cy="146" r="6" fill="#8FAE5D"/>
+                <circle cx="314" cy="157" r="3.4" fill="#D9785F"/>
+              </g>
+              <g>
+                <circle cx="262" cy="236" r="5.4" fill="#7FA650"/>
+                <circle cx="272" cy="245" r="2.8" fill="#B7CF95"/>
+                <circle cx="253" cy="247" r="2.2" fill="#C7DAAE"/>
+              </g>
+              <g>
+                <circle cx="336" cy="332" r="4.6" fill="#8FAE5D"/>
+                <circle cx="345" cy="323" r="2.6" fill="#4C8574"/>
+              </g>
+              <g transform="rotate(-8 300 262)">
+                <rect x="286" y="256" width="28" height="12" rx="6" fill="#C9DCAF"/>
+              </g>
+
+              <g transform="rotate(-26 332 266)">
+                <rect x="314" y="257" width="40" height="18" rx="9" fill="url(#clayG)"/>
+                <circle cx="326" cy="266" r="2.8" fill="#FDF6F1" opacity=".6"/>
+                <circle cx="335" cy="266" r="2.8" fill="#FDF6F1" opacity=".45"/>
+              </g>
+              <g transform="rotate(24 208 248)">
+                <rect x="190" y="241" width="36" height="15" rx="7.5" fill="url(#tealG)"/>
+                <circle cx="200" cy="248.5" r="2.4" fill="#F2FAF6" opacity=".55"/>
+                <circle cx="208" cy="248.5" r="2.4" fill="#F2FAF6" opacity=".4"/>
+              </g>
+              <g transform="rotate(62 240 352)">
+                <rect x="224" y="345" width="32" height="14" rx="7" fill="#9CBE6E"/>
+                <circle cx="233" cy="352" r="2.2" fill="#F7FBEE" opacity=".6"/>
+              </g>
+
+              <g fill="none" stroke="#2F5D50" stroke-width="1.4" opacity=".3" stroke-linecap="round">
+                <path d="M355 274c9 6 14 14 16 23"/>
+                <path d="M192 258c-8 7-11 15-11 24"/>
+              </g>
+
+              <g fill="#C7DAAE">
+                <circle cx="238" cy="228" r="2.6"/><circle cx="320" cy="300" r="2.4"/>
+                <circle cx="182" cy="226" r="2"/><circle cx="298" cy="196" r="2.2"/>
+                <circle cx="242" cy="170" r="1.8"/><circle cx="360" cy="268" r="2"/>
+                <circle cx="212" cy="336" r="2.2"/><circle cx="380" cy="212" r="1.8"/>
+              </g>
+
+              <g transform="rotate(-14 156 152)">
+                <path d="M156 152c-20-3-31-16-29-34 18-2 30 11 29 34Z" fill="#B7CF95" opacity=".85"/>
+                <path d="M156 152c2-18-5-30-22-38" fill="none" stroke="#7F9B5E" stroke-width="1.3" opacity=".5"/>
+              </g>
+              <g transform="rotate(38 396 306)">
+                <path d="M396 306c17 3 26 14 24 29-15 2-26-9-24-29Z" fill="#C6D9AA" opacity=".9"/>
+              </g>
+
+              <g fill="none" stroke="#B7CF95" stroke-width="2" stroke-linecap="round" opacity=".65">
+                <path d="M92 176c8-13 19-19 32-17"/>
+                <path d="M452 330c7 12 7 23 0 34"/>
+              </g>
+            </svg>
+            <div class="float-note one"><b>多样性</b>每周 30 种植物</div>
+            <div class="float-note two"><b>节律</b>进食窗口 10 小时</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid" id="howScore">
+        <div class="info-card">
+          <div class="num">01 / 怎么算分</div>
+          <h3>四个维度，各 4 题</h3>
+          <p>每题 4 个选项，按对菌群的支持程度记为 3、2、1、0 分。每个维度满分 12 分，总分满分 48 分，最后换算成百分制，方便横向比较。</p>
+        </div>
+        <div class="info-card">
+          <div class="num">02 / 你会得到</div>
+          <h3>一张生态地图</h3>
+          <p>一个生态类型、四维雷达图、每项的强弱解释，再加上针对你短板的具体做法、本周三件事与 6 周观察节奏。</p>
+        </div>
+        <div class="info-card">
+          <div class="num">03 / 边界说明</div>
+          <h3>自评，不是诊断</h3>
+          <p>题目与解释为原创编写，参考膳食纤维、发酵食物与肠道健康的公开常识，不是医学量表，也不能替代粪便检测、肠镜或医生判断。</p>
+        </div>
+      </div>
+
+      <div class="home-foot">
+        <span>所有计算都在你的浏览器里完成，不会上传任何答案。</span>
+        <span class="sep">·</span>
+        <span>参考常识：每日膳食纤维 25–30g、每周 30 种植物性食材、进食窗口 10–12 小时。</span>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="view" id="view-quiz">
+      <div class="quiz-shell">
+        <div class="quiz-top">
+          <div class="quiz-meta">
+            <span id="qCounter">第 1 / 16 题</span>
+            <span class="dot-sep"></span>
+            <span id="qDim">饮食多样性</span>
+          </div>
+          <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="qdots" id="qDots" aria-label="答题进度，可点击跳转"></div>
+        </div>
+        <div id="qBody"></div>
+        <p class="quiz-tip"><span class="tip-kb">键盘 <b>1–4</b> 选答案 · <b>←</b> <b>→</b> 切换题目 · </span>点上方数字可跳回任意一题</p>
+      </div>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section class="view" id="view-result">
+      <div class="result-wrap" id="resultRoot"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">菌群花园 · 肠道微生态自评 · 原创内容，仅供健康教育参考，不构成医疗建议</div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">重新开始？</h3>
+    <p id="modalText">当前已填的答案会被清空，重新从第 1 题开始。</p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">再想想</button>
+      <button class="btn primary" id="modalOk">重新测试</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- 数据 ---------------- */
+  var DIMS = {
+    diet:   { name:'饮食多样性', color:'#7C9A4E', tip:'给菌群多少种口粮' },
+    signal: { name:'肠道信号',   color:'#D9785F', tip:'身体的仪表盘读数' },
+    rhythm: { name:'生活节律',   color:'#4C7F8C', tip:'肠道也有作息表' },
+    repair: { name:'修复与压力', color:'#B08A5E', tip:'扰动之后能不能回弹' }
+  };
+  var DIM_KEYS = ['diet','signal','rhythm','repair'];
+
+  var HINTS = {
+    diet:'按过去一周的日常来选，不用挑最好的那几天',
+    signal:'按最近两周的真实感受来选',
+    rhythm:'按典型的工作日来选',
+    repair:'按过去一个月的平均状态来选'
+  };
+
+  var QUESTIONS = [
+    { dim:'diet', text:'过去一周，你的餐桌上出现过多少种不同的蔬菜？（土豆、山药这类淀粉类的先不算）', options:[
+      { t:'10 种以上，颜色很杂', s:3 },
+      { t:'6–9 种', s:2 },
+      { t:'3–5 种', s:1 },
+      { t:'基本就那两三种', s:0 }
+    ]},
+    { dim:'diet', text:'你吃全谷物、豆类或薯类的频率大概是？', options:[
+      { t:'每天至少有一餐', s:3 },
+      { t:'每周 3–5 次', s:2 },
+      { t:'每周 1–2 次', s:1 },
+      { t:'很少，主食基本是白米白面', s:0 }
+    ]},
+    { dim:'diet', text:'发酵食物（无糖酸奶、开菲尔、泡菜、纳豆、味噌、康普茶）你多久吃一次？', options:[
+      { t:'几乎每天都有', s:3 },
+      { t:'每周 2–3 次', s:2 },
+      { t:'偶尔想起来才吃', s:1 },
+      { t:'基本不吃', s:0 }
+    ]},
+    { dim:'diet', text:'超加工食品（香肠、速食面、饼干、含糖饮料、重油外卖）大约占你饮食的多少？', options:[
+      { t:'很少，大部分自己做饭', s:3 },
+      { t:'大约四分之一', s:2 },
+      { t:'一半左右', s:1 },
+      { t:'大部分都是', s:0 }
+    ]},
+    { dim:'signal', text:'过去两周，你腹胀或肚子胀气的频率是？', options:[
+      { t:'几乎没有', s:3 },
+      { t:'每周 1–2 次', s:2 },
+      { t:'每周 3–5 次', s:1 },
+      { t:'几乎每天', s:0 }
+    ]},
+    { dim:'signal', text:'你的排便频率更接近下面哪一种？', options:[
+      { t:'每天 1–2 次，时间比较固定', s:3 },
+      { t:'每 1–2 天一次', s:2 },
+      { t:'一周 3–4 次，不太固定', s:1 },
+      { t:'一周少于 3 次，或经常一天跑好几趟且很急', s:0 }
+    ]},
+    { dim:'signal', text:'排便的形态和顺畅度，最符合你的是？', options:[
+      { t:'成形、顺畅、不费力', s:3 },
+      { t:'偶尔偏干或偏稀', s:2 },
+      { t:'经常干硬，或者经常稀软', s:1 },
+      { t:'长期便秘与腹泻交替出现', s:0 }
+    ]},
+    { dim:'signal', text:'饭后出现反酸、烧心或胃部不适的频率？', options:[
+      { t:'几乎没有', s:3 },
+      { t:'每月几次', s:2 },
+      { t:'每周几次', s:1 },
+      { t:'几乎每餐后都有', s:0 }
+    ]},
+    { dim:'rhythm', text:'你每天从吃第一口东西，到吃最后一口东西，中间大概隔多久？（零食、饮料也算）', options:[
+      { t:'10 小时以内（比如 8:00 到 17:00）', s:3 },
+      { t:'10–12 小时（比如 8:00 到 19:00）', s:2 },
+      { t:'12–14 小时（比如 8:00 到 21:00）', s:1 },
+      { t:'超过 14 小时，经常吃夜宵', s:0 }
+    ]},
+    { dim:'rhythm', text:'你的睡眠质量更接近？', options:[
+      { t:'沾枕就睡，醒来清爽', s:3 },
+      { t:'偶尔翻身，总体还行', s:2 },
+      { t:'经常入睡困难或半夜醒', s:1 },
+      { t:'长期睡不好，白天靠咖啡撑', s:0 }
+    ]},
+    { dim:'rhythm', text:'每周中等强度运动（快走、骑车、跳操等）累计大约？', options:[
+      { t:'150 分钟以上', s:3 },
+      { t:'60–150 分钟', s:2 },
+      { t:'30–60 分钟', s:1 },
+      { t:'几乎没有', s:0 }
+    ]},
+    { dim:'rhythm', text:'每个工作日，你连续坐着不起身的时长大约是？', options:[
+      { t:'少于 4 小时，常起身走动', s:3 },
+      { t:'4–6 小时', s:2 },
+      { t:'6–9 小时', s:1 },
+      { t:'9 小时以上，一坐就是半天', s:0 }
+    ]},
+    { dim:'repair', text:'过去一个月，你感到紧张、焦虑或压力大的频率？', options:[
+      { t:'很少，能自己消化', s:3 },
+      { t:'偶尔，几天就过去了', s:2 },
+      { t:'经常，会持续一两周', s:1 },
+      { t:'几乎每天都在紧绷状态', s:0 }
+    ]},
+    { dim:'repair', text:'过去一年，你使用抗生素（口服或输液）的次数？', options:[
+      { t:'没有用过', s:3 },
+      { t:'1 次', s:2 },
+      { t:'2–3 次', s:1 },
+      { t:'3 次以上，或记不清了', s:0 }
+    ]},
+    { dim:'repair', text:'你喝酒的频率（一杯啤酒、一小杯白酒或一杯葡萄酒都算一次）？', options:[
+      { t:'不喝', s:3 },
+      { t:'每周 1–2 次', s:2 },
+      { t:'每周 3–5 次', s:1 },
+      { t:'几乎每天', s:0 }
+    ]},
+    { dim:'repair', text:'长期服用的药物（抑酸药、止痛药、激素、泻药等）情况是？', options:[
+      { t:'没有', s:3 },
+      { t:'偶尔按需服用', s:2 },
+      { t:'每周都要用', s:1 },
+      { t:'每天都要依赖', s:0 }
+    ]}
+  ];
+
+  var TYPES = [
+    {
+      min:85, name:'雨林型', sub:'多元共生',
+      tagline:'种类多、层次厚，系统自己就有韧性',
+      summary:'你的饮食和作息，给菌群提供了足够多的「物种」和「栖息地」：纤维来源杂、发酵食物有出现、进食窗口相对收拢，肠道给出的反馈也比较安静。这种状态的特点不是「完全没有问题」，而是遇到扰动——一顿重油、一次熬夜、一轮抗生素——之后能比较快地回到原位。',
+      ecology:'把肠道想成一片雨林：物种多，谁想独大都不容易。所以你要做的不是「再加一罐益生菌」，而是别把林子改成单一种植园。突然长期只吃同一种代餐、极端断碳水、频繁自行使用抑酸药，都会让多样性掉得比想象中快。'
+    },
+    {
+      min:70, name:'草原型', sub:'稳态有序',
+      tagline:'大方向是对的，细节还在漏风',
+      summary:'你的基础盘不错：菌群有稳定的「主食」，肠道信号大体平静，作息也说得过去。但分数没有到高位，说明有几处习惯是「想做，但没做稳」——比如发酵食物只是偶尔出现，或者运动与久坐的结构不太平衡。这类状态最容易被忽视，因为身体不难受，可提升空间恰恰最大。',
+      ecology:'草原的多样性不如雨林，却足够稳定；一旦某类植物被过度啃食，恢复也会慢半拍。你现在缺的通常不是「更多」，而是「更杂」：多几种颜色的蔬菜、多几种谷物，比单纯加量更有效。'
+    },
+    {
+      min:55, name:'公园型', sub:'人工维护',
+      tagline:'靠意志力撑着，系统还没自己转起来',
+      summary:'你的饮食与作息有很明显的人为管理痕迹：知道该吃什么，但执行靠「有空才做」；肠道信号偶有起伏，腹胀、排便不规律常常跟着外卖、熬夜、出差一起出现。菌群对这套节奏还能应付，缓冲垫却在变薄。',
+      ecology:'公园需要园丁天天浇水。你的「园丁」就是规律本身——固定的进食窗口、稳定的纤维来源、可预期的睡眠。园丁一休假，草就黄了。所以对你来说，可执行的固定动作，比更完美的方案更重要。'
+    },
+    {
+      min:40, name:'种植园型', sub:'结构单一',
+      tagline:'食物在重复，菌群也在吃同样的饭',
+      summary:'你的餐盘和日程都比较「重复」：主食以精制碳水为主，蔬菜种类有限，超加工食品占了一定比例；同时肠道给出了比较明显的信号，腹胀、排便不规律出现得比较频繁。重复的饮食喂养出重复的菌群，能干的活就那么多——产短链脂肪酸的菌少了，屏障与免疫的日常维护也跟着吃力。',
+      ecology:'单一种植园产量高，但抗病力差。补多样性的顺序是：先加「种类」，再加「数量」；先加煮熟的蔬菜和豆类，再考虑补剂。一次只加一样，才看得清身体对什么有反应。'
+    },
+    {
+      min:0, name:'休耕型', sub:'正在报警',
+      tagline:'先减负，再复育，别急着施肥',
+      summary:'你的多个维度同时偏低：饮食多样性不足、肠道信号频繁、作息与压力都在拉扯。这种时候堆保健品通常没什么用，甚至会更胀。合理的优先级是「撤掉负担 → 恢复节律 → 再谈多样性」，顺序反了，力气就白费。',
+      ecology:'荒地不是靠撒种救回来的，而是先停耕、除草、蓄水。对你来说，「不做」比「多做」更重要：先停掉夜宵、停掉每天那杯酒、停掉随手就吃的止痛药，给系统两周的安静期，再开始加东西。'
+    }
+  ];
+
+  var DIM_TEXT = {
+    diet: {
+      high:'餐盘的颜色和种类都够，菌群有稳定的口粮来源。接下来要防的是「单调化」，而不是继续加量。',
+      mid:'你有意识地在吃，但植物种类和发酵食物还没形成固定节奏，容易一阵一阵。',
+      low:'主食偏精细、种类重复，菌群能做的事比较有限，这是最值得先动的地方。'
+    },
+    signal: {
+      high:'腹胀、排便这些「仪表盘」基本安静，说明目前的耐受度不错。',
+      mid:'指标偶尔波动，通常能对应到某几顿饭、某几次熬夜，属于可回溯的类型。',
+      low:'信号比较频繁。先别急着补，先找出触发项，比盲目加纤维更有效。'
+    },
+    rhythm: {
+      high:'进食窗口和睡眠相对规整，肠道有一个可预期的节奏。',
+      mid:'工作日还行、周末容易散；久坐与运动的结构也不太均衡。',
+      low:'进食时间拉得太长、久坐偏多，蠕动和菌群节律都受影响。'
+    },
+    repair: {
+      high:'药物与酒精暴露少，压力也能自己消化，恢复的空间充足。',
+      mid:'有过抗生素或长期用药的经历，压力也会偶尔超标，恢复需要一点时间。',
+      low:'压力与药物暴露叠加，菌群一直处在「重建中」，先减少新的扰动。'
+    }
+  };
+
+  var ADVICE = {
+    diet: {
+      items:[
+        '每周凑够 30 种植物性食材：蔬菜、水果、全谷、豆类、坚果、香辛料都算一种，比死磕某一种「超级食物」有效得多。',
+        '每天加一份发酵食物，从 100g 无糖酸奶或两筷子泡菜开始；吃两周再增量，避免一上来就胀气。',
+        '给菌群喂点抗性淀粉：米饭、土豆、燕麦煮熟后冷藏 12 小时再加热吃，抗性淀粉会明显增加。',
+        '超加工食品不必戒断，先做替代：把下午的饼干换成一把坚果加一个水果，比「从此不吃」更容易坚持。'
+      ],
+      keep:[
+        '保住现有的蔬菜量，再谈种类。突然把纤维从 15g 拉到 30g，只会更胀。',
+        '发酵食物选无糖、冷藏、活菌型的，常温长保的产品基本只剩风味。'
+      ],
+      quick:['这周买三种以前没买过的蔬菜', '每天一份无糖酸奶或泡菜', '主食里换进一顿杂粮饭']
+    },
+    signal: {
+      items:[
+        '先记 7 天日志：每天一行，写排便形态（布里斯托量表 1–7 型）和腹胀 0–3 分，比凭感觉判断准得多。',
+        '如果腹胀集中在饭后 30–90 分钟，优先排查进食速度、碳酸饮料、口香糖和代糖（山梨糖醇、木糖醇）。',
+        '乳制品相关的胀气，可以试 2 周无乳糖替代再单项复回；一次只改一个变量，否则永远不知道是谁干的。',
+        '纤维要「缓慢加量 + 同时多喝水」，一周内翻倍只会让气体更多。'
+      ],
+      keep:[
+        '症状稳定时别频繁换方案，肠道需要 2–4 周才给出可信的反馈。',
+        '出现便血、黑便、夜间痛醒、体重无故下降，直接就医，不要靠自评拖着。'
+      ],
+      quick:['连续 7 天记录排便与腹胀', '把吃饭速度放慢到 20 分钟', '停两周含代糖的饮料']
+    },
+    rhythm: {
+      items:[
+        '把进食窗口收在 10–12 小时内（例如 8:00–19:00），先做 5 天，睡眠质量通常会跟着变。',
+        '每坐 60 分钟起身 3 分钟，对肠道蠕动的帮助，比周末补一场高强度运动更直接。',
+        '每周 150 分钟快走拆成 5 次 30 分钟；饭后 15 分钟散步，对餐后血糖和胀气都友好。',
+        '固定起床时间比固定睡觉时间容易做到，先固定起床，再顺带把入睡时间拉回来。'
+      ],
+      keep:[
+        '周末不要把进食窗口拉长到 14 小时以上，一周的节律会被两天抵消。',
+        '运动不必高强度，规律的中等强度对菌群多样性更友好。'
+      ],
+      quick:['把晚饭时间提前到 19:30 前', '每天饭后走 15 分钟', '设一个每小时的起身提醒']
+    },
+    repair: {
+      items:[
+        '压力会直接改变肠道通透性和蠕动。先把呼吸当工具：吸 4 秒、呼 6 秒，每天 5 分钟，做两周。',
+        '抗生素之后别急着大补，先补纤维和发酵食物 4–8 周，再考虑特定菌株的产品。',
+        '酒精每周设 2–3 个「零酒精日」，比「少喝点」这种模糊目标更容易执行。',
+        '长期抑酸药、止痛药不要自行停用，和医生讨论；但可以记录用药与症状的对应关系，就诊时带上。'
+      ],
+      keep:[
+        '睡眠是修复的地基，先把 7 小时睡够，再谈别的补充手段。',
+        '压力大的阶段，优先维持现有习惯，不要求自己「同时变好」。'
+      ],
+      quick:['每天 5 分钟 4-6 呼吸', '这周安排两个零酒精日', '把用药情况记在手机备忘录']
+    }
+  };
+
+  var UNIVERSAL = '每天固定时间起床，误差不超过 1 小时——这是所有节律里最容易做到、回报最稳的一条。';
+
+  /* ---------------- 状态 ---------------- */
+  var state = { answers: new Array(QUESTIONS.length).fill(null), index: 0 };
+  var lastResult = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var views = { home:$('view-home'), quiz:$('view-quiz'), result:$('view-result') };
+  var qBody = $('qBody'), qDots = $('qDots'), progressFill = $('progressFill');
+  var qCounter = $('qCounter'), qDim = $('qDim'), resultRoot = $('resultRoot');
+  var toastEl = $('toast'), modal = $('modal');
+  var ringCirc = 2 * Math.PI * 84;
+
+  function showView(name){
+    Object.keys(views).forEach(function(k){
+      views[k].classList.toggle('is-active', k === name);
+    });
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  function answeredCount(){
+    return state.answers.filter(function(a){ return a !== null; }).length;
+  }
+
+  /* ---------------- 答题 ---------------- */
+  function renderDots(){
+    qDots.innerHTML = QUESTIONS.map(function(q, i){
+      var cls = 'qdot';
+      if (state.answers[i] !== null) cls += ' done';
+      if (i === state.index) cls += ' current';
+      return '<button class="' + cls + '" data-jump="' + i + '" title="第 ' + (i+1) + ' 题 · ' + DIMS[q.dim].name + '" aria-label="跳到第 ' + (i+1) + ' 题">' + (i+1) + '</button>';
+    }).join('');
+  }
+
+  function renderQuiz(){
+    var q = QUESTIONS[state.index];
+    var sel = state.answers[state.index];
+    var isLast = state.index === QUESTIONS.length - 1;
+    var count = answeredCount();
+
+    qCounter.textContent = '第 ' + (state.index + 1) + ' / ' + QUESTIONS.length + ' 题';
+    qDim.textContent = DIMS[q.dim].name;
+    progressFill.style.width = ((state.index + 1) / QUESTIONS.length * 100) + '%';
+    renderDots();
+
+    qBody.innerHTML =
+      '<div class="q-card">' +
+        '<div class="q-head">' +
+          '<span class="q-index">Q' + String(state.index + 1).padStart(2, '0') + '</span>' +
+          '<p class="q-hint">' + HINTS[q.dim] + '</p>' +
+        '</div>' +
+        '<h2 class="q-text">' + q.text + '</h2>' +
+        '<div class="options" id="options" role="radiogroup" aria-label="选项">' +
+          q.options.map(function(o, i){
+            var on = sel === i;
+            return '<button class="option' + (on ? ' is-selected' : '') + '" data-opt="' + i + '" role="radio" aria-checked="' + on + '">' +
+              '<span class="opt-mark">' + (i + 1) + '</span>' +
+              '<span class="opt-label">' + o.t + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="q-nav">' +
+          '<span class="q-answered">' + count + ' / ' + QUESTIONS.length + ' 已答</span>' +
+          '<div class="q-nav-actions">' +
+            '<button class="btn ghost" data-act="prev"' + (state.index === 0 ? ' disabled' : '') + '>← 上一题</button>' +
+            '<button class="btn primary" data-act="next">' + (isLast ? '生成我的结果' : '下一题') + ' <span class="arrow">→</span></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function selectOption(i){
+    state.answers[state.index] = i;
+    var opts = qBody.querySelectorAll('.option');
+    for (var k = 0; k < opts.length; k++){
+      var on = Number(opts[k].getAttribute('data-opt')) === i;
+      opts[k].classList.toggle('is-selected', on);
+      opts[k].setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    var counter = qBody.querySelector('.q-answered');
+    if (counter) counter.textContent = answeredCount() + ' / ' + QUESTIONS.length + ' 已答';
+    renderDots();
+  }
+
+  function goNext(){
+    if (state.answers[state.index] === null){
+      var opts = qBody.querySelector('.options');
+      if (opts){
+        opts.classList.remove('shake');
+        void opts.offsetWidth;
+        opts.classList.add('shake');
+      }
+      toast('先选一个最接近的选项，再看下一题');
+      return;
+    }
+    if (state.index === QUESTIONS.length - 1){
+      submit();
+      return;
+    }
+    state.index++;
+    renderQuiz();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  function goPrev(){
+    if (state.index === 0) return;
+    state.index--;
+    renderQuiz();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  function submit(){
+    var missing = -1;
+    for (var i = 0; i < state.answers.length; i++){
+      if (state.answers[i] === null){ missing = i; break; }
+    }
+    if (missing !== -1){
+      state.index = missing;
+      renderQuiz();
+      toast('第 ' + (missing + 1) + ' 题还没有作答，补上就能看结果了');
+      return;
+    }
+    renderResult();
+    showView('result');
+  }
+
+  /* ---------------- 计分 ---------------- */
+  function compute(){
+    var dims = {};
+    DIM_KEYS.forEach(function(k){ dims[k] = { score:0, max:0, pct:0 }; });
+
+    QUESTIONS.forEach(function(q, i){
+      var a = state.answers[i];
+      dims[q.dim].score += q.options[a].s;
+      dims[q.dim].max += 3;
+    });
+
+    var total = 0, maxTotal = 0;
+    DIM_KEYS.forEach(function(k){
+      var d = dims[k];
+      d.pct = Math.round(d.score / d.max * 100);
+      total += d.score;
+      maxTotal += d.max;
+    });
+
+    var score = Math.round(total / maxTotal * 100);
+    var type = TYPES.filter(function(t){ return score >= t.min; })[0];
+
+    var sorted = DIM_KEYS.slice().sort(function(a, b){
+      return (dims[a].pct - dims[b].pct) || (DIM_KEYS.indexOf(a) - DIM_KEYS.indexOf(b));
+    });
+
+    return {
+      dims: dims, score: score, total: total, maxTotal: maxTotal,
+      type: type,
+      typeIndex: TYPES.indexOf(type),
+      weak: sorted[0], second: sorted[1], strong: sorted[3], sorted: sorted
+    };
+  }
+
+  function bandText(pct){
+    if (pct >= 75) return '良好';
+    if (pct >= 50) return '尚可';
+    return '偏弱';
+  }
+
+  function radarSVG(dims){
+    var cx = 190, cy = 160, R = 108, labelR = 120;
+    var n = DIM_KEYS.length;
+    var angle = function(i){ return -Math.PI / 2 + i * 2 * Math.PI / n; };
+    var pt = function(i, r){
+      return [cx + Math.cos(angle(i)) * r, cy + Math.sin(angle(i)) * r];
+    };
+    var poly = function(ratio){
+      return DIM_KEYS.map(function(k, i){
+        var p = pt(i, R * ratio);
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ');
+    };
+
+    var grid = [0.25, 0.5, 0.75, 1].map(function(r){
+      return '<polygon points="' + poly(r) + '" fill="none" stroke="#E4DECD" stroke-width="1"' + (r === 1 ? '' : ' opacity=".8"') + '/>';
+    }).join('');
+
+    var axes = DIM_KEYS.map(function(k, i){
+      var p = pt(i, R);
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#E4DECD" stroke-width="1"/>';
+    }).join('');
+
+    var dataPts = DIM_KEYS.map(function(k, i){
+      var r = Math.max(0.06, dims[k].pct / 100) * R;
+      var p = pt(i, r);
+      return { x:p[0], y:p[1], key:k };
+    });
+    var dataPoly = dataPts.map(function(p){ return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+
+    var dots = dataPts.map(function(p){
+      return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5" fill="#fff" stroke="' + DIMS[p.key].color + '" stroke-width="2.5"/>';
+    }).join('');
+
+    var labels = DIM_KEYS.map(function(k, i){
+      var p = pt(i, labelR);
+      var anchor = 'middle';
+      if (i === 1) anchor = 'start';
+      if (i === 3) anchor = 'end';
+      var dy = i === 0 ? -6 : (i === 2 ? 16 : 5);
+      return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + dy).toFixed(1) + '" text-anchor="' + anchor + '" font-size="12.5" fill="#41524B" font-family="PingFang SC,Microsoft YaHei,sans-serif">' +
+        DIMS[k].name + '</text>';
+    }).join('');
+
+    return '<svg class="radar-svg" viewBox="12 16 356 296" role="img" aria-label="四个维度的得分雷达图">' +
+      grid + axes +
+      '<polygon points="' + dataPoly + '" fill="rgba(143,174,93,.3)" stroke="#2F5D50" stroke-width="2.2" stroke-linejoin="round"/>' +
+      dots + labels +
+      '</svg>';
+  }
+
+  function renderResult(){
+    var r = compute();
+    lastResult = r;
+    var dims = r.dims, t = r.type;
+    var weakName = DIMS[r.weak].name, strongName = DIMS[r.strong].name;
+    var typeNo = String(r.typeIndex + 1).padStart(2, '0');
+    var spread = dims[r.strong].pct - dims[r.weak].pct;
+    var even = spread <= 8;
+
+    var chipsHTML = even
+      ? '<span class="chip">四维接近 · 差距 <b>' + spread + ' 分</b></span>' +
+        '<span class="chip">已答 ' + QUESTIONS.length + ' / ' + QUESTIONS.length + '</span>' +
+        '<span class="chip">建议周期 <b>6 周</b></span>'
+      : '<span class="chip">短板 · <b>' + weakName + '</b></span>' +
+        '<span class="chip">底盘 · <b>' + strongName + '</b></span>' +
+        '<span class="chip">已答 ' + QUESTIONS.length + ' / ' + QUESTIONS.length + '</span>' +
+        '<span class="chip">建议周期 <b>6 周</b></span>';
+
+    var balancePara = even
+      ? '你的四项得分非常接近——最高与最低只差 ' + spread + ' 分。这说明你的习惯是「整体一致」的：好也一起好，欠也一起欠，没有哪一项特别拖后腿。这种情况不用纠结从哪开始，直接按「' + weakName + '」入手，收益最直接。'
+      : '在你的四项里，<b>' + weakName + '（' + dims[r.weak].pct + ' 分）</b>是最弱的一环，<b>' + strongName + '（' + dims[r.strong].pct + ' 分）</b>则是最稳的底盘。调整顺序建议是：先用强项托底，再把最弱的一项单独拎出来改 2–4 周，而不是同时改五件事。';
+
+    var dimRows = DIM_KEYS.map(function(k){
+      var d = dims[k];
+      return '<div class="dim-row">' +
+        '<span class="dim-name"><i style="background:' + DIMS[k].color + '"></i>' + DIMS[k].name + '</span>' +
+        '<span class="dim-bar"><span data-w="' + d.pct + '" style="background:' + DIMS[k].color + '"></span></span>' +
+        '<span class="dim-val">' + d.pct + '</span>' +
+      '</div>';
+    }).join('');
+
+    var dimNotes = DIM_KEYS.map(function(k){
+      var d = dims[k];
+      var text = d.pct >= 75 ? DIM_TEXT[k].high : (d.pct >= 50 ? DIM_TEXT[k].mid : DIM_TEXT[k].low);
+      return '<div><b style="color:var(--ink);font-weight:500">' + DIMS[k].name + ' · ' + bandText(d.pct) + '</b>　' + text + '</div>';
+    }).join('');
+
+    var tasks = [ADVICE[r.weak].quick[0], ADVICE[r.second].quick[1], UNIVERSAL];
+
+    resultRoot.innerHTML =
+      '<div class="result-hero">' +
+        '<svg class="hero-deco" viewBox="0 0 300 240" aria-hidden="true">' +
+          '<circle cx="176" cy="120" r="98" fill="none" stroke="#A3C284" stroke-width="2" stroke-dasharray="2 9"/>' +
+          '<circle cx="176" cy="120" r="70" fill="#E7F0D6" opacity=".75"/>' +
+          '<circle cx="146" cy="94" r="9" fill="#A9C47E" opacity=".85"/>' +
+          '<circle cx="196" cy="140" r="6" fill="#D9785F" opacity=".7"/>' +
+          '<circle cx="212" cy="100" r="4" fill="#4C8574" opacity=".8"/>' +
+          '<circle cx="166" cy="154" r="3.4" fill="#8FAE5D"/>' +
+          '<circle cx="130" cy="134" r="2.6" fill="#C7DAAE"/>' +
+          '<g transform="rotate(-24 234 170)"><rect x="214" y="162" width="40" height="16" rx="8" fill="#DCE9C9"/></g>' +
+        '</svg>' +
+        '<div class="ring-wrap">' +
+          '<svg class="score-ring" viewBox="0 0 200 200" aria-hidden="true">' +
+            '<circle class="ring-bg" cx="100" cy="100" r="84"/>' +
+            '<circle class="ring-fg" id="scoreRing" cx="100" cy="100" r="84" stroke-dasharray="' + ringCirc.toFixed(1) + '" stroke-dashoffset="' + ringCirc.toFixed(1) + '"/>' +
+          '</svg>' +
+          '<div class="score-center"><strong>' + r.score + '</strong><span>综合得分 / 100</span></div>' +
+        '</div>' +
+        '<div class="rh-right">' +
+          '<span class="type-badge">生态类型 ' + typeNo + ' · ' + t.sub + '</span>' +
+          '<h2>' + t.name + '</h2>' +
+          '<p class="type-tagline">' + t.tagline + '</p>' +
+          '<div class="chips">' + chipsHTML + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rcard">' +
+        '<h3><span class="k">解读</span>为什么是这个结果</h3>' +
+        '<p>' + t.summary + '</p>' +
+        '<p>' + t.ecology + '</p>' +
+        '<p>' + balancePara + '</p>' +
+        '<p class="note-line">计分说明：类型由总分所在的区间决定（85 分以上雨林型、70–84 草原型、55–69 公园型、40–54 种植园型、40 以下休耕型）；短板取四个维度中得分最低的一项，同分时按「饮食 → 信号 → 节律 → 修复」的固定顺序取前者。同一份答案永远得到同一个结果。</p>' +
+      '</div>' +
+
+      '<div class="rcard">' +
+        '<h3><span class="k">画像</span>四个维度的强弱分布</h3>' +
+        '<div class="profile-grid">' +
+          '<div class="radar-box">' + radarSVG(dims) + '</div>' +
+          '<div>' +
+            dimRows +
+            '<div class="dim-notes">' + dimNotes + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rcard">' +
+        '<h3><span class="k">行动</span>接下来怎么调</h3>' +
+        '<div class="advice-block">' +
+          '<div class="advice-head">优先处理：' + weakName + '<span class="tag">' + (even ? '相对最弱' : '最弱项') + '</span></div>' +
+          '<ul class="advice-list">' + ADVICE[r.weak].items.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '</div>' +
+        '<div class="advice-block">' +
+          '<div class="advice-head">同时守住：' + strongName + '<span class="tag keep">现有优势</span></div>' +
+          '<ul class="advice-list">' + ADVICE[r.strong].keep.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rcard">' +
+        '<h3><span class="k">本周</span>只做三件事</h3>' +
+        '<div class="task-list">' +
+          tasks.map(function(x){
+            return '<label class="task"><input type="checkbox"><span class="box"></span><span class="tx">' + x + '</span></label>';
+          }).join('') +
+        '</div>' +
+        '<p class="note-line">勾选只是帮你记住，不会保存到任何地方；关掉页面就清空了。</p>' +
+      '</div>' +
+
+      '<div class="rcard">' +
+        '<h3><span class="k">节奏</span>6 周观察计划</h3>' +
+        '<ul class="timeline">' +
+          '<li><b>第 1–2 周 · 只改一件事</b><span>从上面「优先处理」里挑第一条，其他习惯保持原样。每天用一行字记录腹胀和排便，不要同时改饮食和作息。</span></li>' +
+          '<li><b>第 3–4 周 · 加第二件</b><span>第一件稳定后再加第二件，优先选节律类（进食窗口、散步、起床时间），它们对菌群的间接影响往往比补剂大。</span></li>' +
+          '<li><b>第 5–6 周 · 复测与回退</b><span>重新做一次这份问卷看分数变化；如果某个改动让症状明显变差，单独回退它，而不是推翻全部。</span></li>' +
+        '</ul>' +
+        '<div class="warn-box">' +
+          '<h4>这些情况请直接就医，不要用自评代替</h4>' +
+          '<ul>' +
+            '<li>便血、黑便，或体检提示大便隐血阳性</li>' +
+            '<li>夜间痛醒、持续加重的腹痛</li>' +
+            '<li>不明原因的体重下降、长期低热</li>' +
+            '<li>腹泻超过 2 周，或便秘与腹泻反复交替</li>' +
+            '<li>40 岁以上、有肠道疾病家族史，且排便习惯近期明显改变</li>' +
+          '</ul>' +
+        '</div>' +
+        '<p class="disclaimer">本测评为原创生活方式自评工具，题目与解释参考膳食纤维、发酵食品与肠道菌群领域的公开常识编写，未经过临床验证，不是医学量表，也不构成诊断、治疗或用药建议。它只描述习惯与症状的对应关系，不能反映真实的菌群组成——那需要粪便测序。你的答案仅存在于当前浏览器页面中，刷新即清空。</p>' +
+      '</div>' +
+
+      '<div class="result-actions">' +
+        '<button class="btn primary" data-res="edit">回看并修改答案</button>' +
+        '<button class="btn ghost" data-res="again">重新测试</button>' +
+        '<button class="btn ghost" data-res="home">回到首页</button>' +
+      '</div>';
+
+    var ring = $('scoreRing');
+    var bars = resultRoot.querySelectorAll('.dim-bar span');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        if (ring) ring.style.strokeDashoffset = String(ringCirc * (1 - r.score / 100));
+        for (var i = 0; i < bars.length; i++){
+          bars[i].style.width = bars[i].getAttribute('data-w') + '%';
+        }
+      });
+    });
+  }
+
+  /* ---------------- 交互绑定 ---------------- */
+  $('startBtn').addEventListener('click', function(){
+    var firstEmpty = state.answers.indexOf(null);
+    state.index = firstEmpty === -1 ? 0 : firstEmpty;
+    renderQuiz();
+    showView('quiz');
+  });
+
+  $('howLink').addEventListener('click', function(e){
+    e.preventDefault();
+    var el = $('howScore');
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  $('brandHome').addEventListener('click', function(e){
+    e.preventDefault();
+    showView('home');
+  });
+
+  qBody.addEventListener('click', function(e){
+    var opt = e.target.closest('[data-opt]');
+    if (opt){
+      selectOption(Number(opt.getAttribute('data-opt')));
+      return;
+    }
+    var act = e.target.closest('[data-act]');
+    if (!act) return;
+    if (act.getAttribute('data-act') === 'next') goNext();
+    if (act.getAttribute('data-act') === 'prev') goPrev();
+  });
+
+  qDots.addEventListener('click', function(e){
+    var dot = e.target.closest('[data-jump]');
+    if (!dot) return;
+    state.index = Number(dot.getAttribute('data-jump'));
+    renderQuiz();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+
+  resultRoot.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-res]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-res');
+    if (act === 'edit'){ state.index = 0; renderQuiz(); showView('quiz'); }
+    if (act === 'again'){ openModal(); }
+    if (act === 'home'){ showView('home'); }
+  });
+
+  /* modal */
+  var modalAction = null;
+  function openModal(){
+    modal.hidden = false;
+    modalAction = 'restart';
+    $('modalOk').focus();
+  }
+  function closeModal(){
+    modal.hidden = true;
+    modalAction = null;
+  }
+  $('modalCancel').addEventListener('click', closeModal);
+  $('modalOk').addEventListener('click', function(){
+    closeModal();
+    state.answers = new Array(QUESTIONS.length).fill(null);
+    state.index = 0;
+    renderQuiz();
+    showView('quiz');
+    toast('已清空，从第 1 题重新开始');
+  });
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+
+  /* keyboard */
+  document.addEventListener('keydown', function(e){
+    if (!modal.hidden){
+      if (e.key === 'Escape') closeModal();
+      return;
+    }
+    if (!views.quiz.classList.contains('is-active')) return;
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+
+    if (e.key >= '1' && e.key <= '4'){
+      var idx = Number(e.key) - 1;
+      var opts = qBody.querySelectorAll('.option');
+      if (opts[idx]) selectOption(idx);
+    } else if (e.key === 'ArrowRight' || e.key === 'Enter'){
+      e.preventDefault();
+      goNext();
+    } else if (e.key === 'ArrowLeft'){
+      e.preventDefault();
+      goPrev();
+    }
+  });
+
+  /* init */
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
